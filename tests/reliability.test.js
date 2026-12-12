@@ -133,3 +133,13 @@ test('culture questions: oral answers are tolerant, numbers must be exact, wrong
         for (const wrong of q.hints) assert.equal(utils.correct(wrong, q, q.theme), false, `${wrong} / ${q.question}`);
     }
 });
+
+test('culture questions: every question has a short explanation', () => {
+    const { RAW_QUESTIONS, QUESTION_EXPLANATIONS, SONG_DATABASE } = require('../questions-data.js');
+    for (const theme of Object.keys(RAW_QUESTIONS)) {
+        assert.strictEqual((QUESTION_EXPLANATIONS[theme] || []).length, RAW_QUESTIONS[theme].length, theme);
+        for (const q of SONG_DATABASE[theme]) {
+            assert.ok(q.explanation && q.explanation.length > 20 && q.explanation.length < 220, q.question);
+        }
+    }
+});

@@ -638,6 +638,7 @@ window.updatePlayerInterface = (roomData) => {
             <div style="font-size:0.95rem; color:rgba(255,255,255,0.8); text-transform:none; letter-spacing:0; line-height:1.35; margin-top:15px; border-top:1px solid rgba(255,255,255,0.1); padding-top:12px;">${QuizUtils.escapeHTML(roomData.revealedTitle || "")}</div>
             <div style="font-size:0.8rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:2px; margin-top:12px;">La réponse était :</div>
             <div style="font-size:1.4rem; font-weight:900; color:white; margin:8px 0 20px; line-height:1.2;">${QuizUtils.escapeHTML((roomData.revealedArtist || "?").toUpperCase())}</div>
+            ${roomData.revealedExplanation ? `<div class="reveal-explanation player-explanation"><span class="reveal-explanation-label">💡 Le savais-tu ?</span><span class="reveal-explanation-text">${QuizUtils.escapeHTML(roomData.revealedExplanation)}</span></div>` : ''}
             ${scoresHtm}
         `;
         waitingMsg.className = 'player-status-indicator status-finished';

@@ -12,11 +12,11 @@ let soloOralFallbackTimeout = null;
 let autoNextTimeout = null;
 let autoNextInterval = null;
 
-function startAutoNextCountdown() {
+function startAutoNextCountdown(seconds = 5) {
     if (autoNextTimeout) clearTimeout(autoNextTimeout);
     if (autoNextInterval) clearInterval(autoNextInterval);
 
-    let timeLeft = 5;
+    let timeLeft = seconds;
     const originalText = "SUIVANT";
     btnNext.innerText = `${originalText} (${timeLeft}s)`;
 
@@ -38,7 +38,7 @@ function startAutoNextCountdown() {
             console.log("Auto-chaining to next song...");
             nextSong();
         }
-    }, 5100);
+    }, seconds * 1000 + 100);
 }
 
 // Game Logic
@@ -688,6 +688,29 @@ function handleArcadeWrong() {
     setTimeout(() => { if (state.roundId === roundId) state.answerPending = false; }, 400);
 }
 
+// Petite explication affichée après une bonne réponse
+function hideExplanation() {
+    const el = document.getElementById('reveal-explanation');
+    if (el) { el.classList.add('hidden'); el.innerHTML = ''; }
+}
+
+function showExplanation(song) {
+    const text = song && song.explanation;
+    const el = document.getElementById('reveal-explanation');
+    if (!text || !el) return false;
+    el.innerHTML = '<span class="reveal-explanation-label">💡 Le savais-tu ?</span>';
+    const p = document.createElement('span');
+    p.className = 'reveal-explanation-text';
+    p.textContent = text;
+    el.appendChild(p);
+    el.classList.remove('hidden');
+    if (state.roomRef) roomUpdate({ revealedExplanation: text });
+    if (QuestionVoice.enabled()) setTimeout(() => {
+        if (!revealCard.classList.contains('hidden')) QuestionVoice.speak(text);
+    }, 900);
+    return true;
+}
+
 function victory(keepPlaying = false) {
     state.isPlaying = false;
     clearInterval(state.interval);
@@ -700,6 +723,7 @@ function victory(keepPlaying = false) {
 
     revealArtist.innerText = state.currentSong.answer || state.currentSong.artist;
     revealTitle.innerText = state.currentSong.question || state.currentSong.title;
+    hideExplanation();
 
     if (state.roomRef) {
         const updateData = {
@@ -708,7 +732,8 @@ function victory(keepPlaying = false) {
             winnerName: lastBuzzedTeam !== null ? state.teams[lastBuzzedTeam].name : null,
             revealedArtist: state.currentSong.answer || state.currentSong.artist,
             revealedTitle: state.currentSong.question || state.currentSong.title,
-            revealedCover: null
+            revealedCover: null,
+            revealedExplanation: null
         };
         // Optionnellement, passer le message de feedback au player
         const bravoText = document.querySelector('.feedback-text');
@@ -804,14 +829,15 @@ btnCorrect.addEventListener('click', () => {
 
         victory(true);
         audioPlayer.play();
+        const hasExplanation = showExplanation(state.currentSong);
 
         lastBuzzedTeam = null;
         validationControls.classList.add('hidden');
         btnNext.classList.remove('hidden');
         playTone(660, 'sine', 0.2);
 
-        // Auto-next after 5s
-        startAutoNextCountdown();
+        // Enchaînement automatique : plus long quand une explication est à lire
+        startAutoNextCountdown(hasExplanation ? 10 : 5);
     }
 });
 
