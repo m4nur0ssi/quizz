@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "name": "quiz-game",
+  "cleanUrls": true,
+  "framework": null,
+  "buildCommand": "npm run build",
+  "installCommand": null,
+  "outputDirectory": "dist"
+}

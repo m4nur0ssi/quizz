@@ -1,0 +1,35 @@
+node_modules/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.log
+*.pem
+*.key
+coverage/
+.firebase/
+dist/
+# Anciens outils de correction et de publication, conservés localement.
+/_*.js
+/apply_*.js
+/fix_*.js
+/push_*.js
+/PUSH_FIX.sh
+/check*.js
+/test_*.js
+/update_*.js
+/fetch_rapfr.js
+/chunk_printer.js
+/gen.js
+/get_contents.js
+/search_itunes.js
+/*payload*.json
+/files_*.json
+/full_content.json
+/*_base64.txt
+/*_for_push.txt
+/style_raw.txt
+/rapfr_100.json
+
+# Sauvegardes locales
+/_backup_voix/

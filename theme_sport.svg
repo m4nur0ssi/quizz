@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b3d0b"/><stop offset="0.6" stop-color="#11998e"/><stop offset="1" stop-color="#38ef7d"/></linearGradient>
+<radialGradient id="glow" cx="0.72" cy="0.48" r="0.42"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#38ef7d" stop-opacity="0.25"/><stop offset="1" stop-color="#38ef7d" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M80 0H0V80" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="2"/></pattern>
+<filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000" flood-opacity="0.55"/></filter>
+</defs>
+<rect width="1600" height="1000" fill="url(#bg)"/>
+<rect width="1600" height="1000" fill="url(#grid)"/>
+<g font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif"><text x="574" y="747" font-size="68" opacity="0.22" transform="rotate(1 574 747)">🏉</text><text x="231" y="211" font-size="73" opacity="0.12" transform="rotate(-7 231 211)">🎾</text><text x="1214" y="872" font-size="78" opacity="0.12" transform="rotate(24 1214 872)">🎾</text><text x="1425" y="89" font-size="60" opacity="0.15" transform="rotate(23 1425 89)">🚴</text><text x="580" y="532" font-size="64" opacity="0.28" transform="rotate(12 580 532)">🚴</text><text x="614" y="413" font-size="73" opacity="0.21" transform="rotate(6 614 413)">🏉</text><text x="491" y="70" font-size="57" opacity="0.17" transform="rotate(-23 491 70)">🏅</text><text x="701" y="481" font-size="73" opacity="0.28" transform="rotate(11 701 481)">🏉</text><text x="550" y="369" font-size="55" opacity="0.26" transform="rotate(-23 550 369)">🏀</text><text x="1362" y="92" font-size="73" opacity="0.24" transform="rotate(-5 1362 92)">🚴</text><text x="1159" y="177" font-size="57" opacity="0.25" transform="rotate(-4 1159 177)">🚴</text><text x="44" y="688" font-size="56" opacity="0.13" transform="rotate(-22 44 688)">🚴</text><text x="835" y="389" font-size="88" opacity="0.23" transform="rotate(16 835 389)">🏀</text><text x="51" y="652" font-size="52" opacity="0.27" transform="rotate(11 51 652)">🎾</text></g>
+<circle cx="1150" cy="480" r="420" fill="url(#glow)"/>
+<circle cx="1150" cy="480" r="300" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="6"/>
+<circle cx="1150" cy="480" r="350" fill="none" stroke="#38ef7d" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="14 18"/>
+<text x="1150" y="600" text-anchor="middle" font-size="330" filter="url(#shadow)" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">⚽</text>
+</svg>

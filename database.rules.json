@@ -1,0 +1,111 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "auth != null && (!data.exists() || data.child('expiresAt').val() > now)",
+        ".write": "auth != null && ((!data.exists() && newData.child('hostUid').val() == auth.uid && $room.matches(/^[A-Z0-9]{6}$/)) || (data.child('hostUid').val() == auth.uid && (data.child('expiresAt').val() > now || !newData.exists())))",
+        ".validate": "newData.hasChildren(['hostUid','expiresAt','teams','status']) && ((!data.exists() && newData.child('expiresAt').isNumber() && newData.child('expiresAt').val() > now && newData.child('expiresAt').val() <= now + 28860000) || (data.exists() && newData.child('hostUid').val() == data.child('hostUid').val() && newData.child('expiresAt').val() == data.child('expiresAt').val()))",
+        "members": {
+          "$uid": {
+            ".write": "auth != null && root.child('rooms').child($room).child('expiresAt').val() > now && auth.uid == $uid && newData.exists() && (!data.exists() || newData.child('teamIdx').val() == data.child('teamIdx').val())",
+            ".validate": "newData.hasChildren(['teamIdx']) && newData.child('teamIdx').isNumber() && newData.child('teamIdx').val() >= 0 && newData.child('teamIdx').val() <= 3 && root.child('rooms').child($room).child('teams').child('' + newData.child('teamIdx').val()).exists()",
+            "teamIdx": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "buzz": {
+          ".write": "auth != null && root.child('rooms').child($room).child('expiresAt').val() > now && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !data.exists() && newData.hasChildren(['uid','teamIdx','roundId','timestamp']) && newData.child('uid').val() == auth.uid && newData.child('teamIdx').val() == root.child('rooms').child($room).child('members').child(auth.uid).child('teamIdx').val() && newData.child('roundId').val() == root.child('rooms').child($room).child('roundId').val() && root.child('rooms').child($room).child('status').val() == 'playing' && root.child('rooms').child($room).child('clock').child('startedAt').val() + root.child('rooms').child($room).child('clock').child('duration').val() * 1000 > now",
+          ".validate": "newData.hasChildren([\"uid\", \"teamIdx\", \"roundId\", \"timestamp\"])",
+          "uid": {
+            ".validate": "newData.isString()"
+          },
+          "teamIdx": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+          },
+          "roundId": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "timestamp": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "answer": {
+          ".write": "auth != null && root.child('rooms').child($room).child('expiresAt').val() > now && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !data.exists() && newData.hasChildren(['uid','teamIdx','roundId','timestamp']) && newData.child('uid').val() == auth.uid && newData.child('teamIdx').val() == root.child('rooms').child($room).child('members').child(auth.uid).child('teamIdx').val() && newData.child('roundId').val() == root.child('rooms').child($room).child('roundId').val() && root.child('rooms').child($room).child('buzz').child('uid').val() == auth.uid && root.child('rooms').child($room).child('buzz').child('roundId').val() == root.child('rooms').child($room).child('roundId').val() && (root.child('rooms').child($room).child('status').val() == 'playing' || root.child('rooms').child($room).child('status').val() == 'buzzed' || root.child('rooms').child($room).child('status').val() == 'feedback') && root.child('rooms').child($room).child('mode').val() != 'host'",
+          "choice": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 300"
+          },
+          ".validate": "newData.hasChildren([\"uid\", \"teamIdx\", \"roundId\", \"timestamp\", \"choice\"])",
+          "uid": {
+            ".validate": "newData.isString()"
+          },
+          "teamIdx": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+          },
+          "roundId": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "timestamp": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "vocalAnswer": {
+          ".write": "auth != null && root.child('rooms').child($room).child('expiresAt').val() > now && root.child('rooms').child($room).child('members').child(auth.uid).exists() && newData.hasChildren(['uid','teamIdx','roundId','timestamp']) && newData.child('uid').val() == auth.uid && newData.child('teamIdx').val() == root.child('rooms').child($room).child('members').child(auth.uid).child('teamIdx').val() && newData.child('roundId').val() == root.child('rooms').child($room).child('roundId').val() && root.child('rooms').child($room).child('buzz').child('uid').val() == auth.uid && root.child('rooms').child($room).child('buzz').child('roundId').val() == root.child('rooms').child($room).child('roundId').val() && (root.child('rooms').child($room).child('status').val() == 'playing' || root.child('rooms').child($room).child('status').val() == 'buzzed' || root.child('rooms').child($room).child('status').val() == 'feedback') && root.child('rooms').child($room).child('mode').val() == 'oral'",
+          "text": {
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "isFinal": {
+            ".validate": "newData.val() == true"
+          },
+          "alternatives": {
+            "$idx": {
+              ".validate": "$idx.matches(/^[0-4]$/) && newData.hasChildren(['text','confidence'])",
+              "text": {
+                ".validate": "newData.isString() && newData.val().length <= 300"
+              },
+              "confidence": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          ".validate": "newData.hasChildren([\"uid\", \"teamIdx\", \"roundId\", \"timestamp\", \"text\", \"isFinal\", \"alternatives\"])",
+          "uid": {
+            ".validate": "newData.isString()"
+          },
+          "teamIdx": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+          },
+          "roundId": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "timestamp": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "wheelSpin": {
+          ".write": "auth != null && root.child('rooms').child($room).child('expiresAt').val() > now && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !data.exists() && newData.val() == true && root.child('rooms').child($room).child('status').val() == 'wheel_waiting' && root.child('rooms').child($room).child('wheelTeamIdx').val() == root.child('rooms').child($room).child('members').child(auth.uid).child('teamIdx').val()"
+        },
+        "activeJoker": {
+          ".write": "auth != null && root.child('rooms').child($room).child('expiresAt').val() > now && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !data.exists() && newData.isNumber() && newData.val() == root.child('rooms').child($room).child('members').child(auth.uid).child('teamIdx').val() && root.child('rooms').child($room).child('jokers').child('' + newData.val()).val() == true && root.child('rooms').child($room).child('status').val() == 'playing' && (root.child('rooms').child($room).child('mode').val() == 'buttons' || root.child('rooms').child($room).child('jokerAvailableThisRound').val() == true)"
+        }
+      }
+    }
+  }
+}
