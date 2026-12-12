@@ -3498,3 +3498,11 @@ body:has(#player-game:not(.hidden)) .preflight { display: none !important; }
 .reveal-card .mini-cover { font-size: clamp(5rem, 12vw, 9rem) !important; }
 @media (max-width: 700px) { .question-card { width: calc(100% - 24px); } }
 .joker-mobile.hidden { display: none !important; }
+
+/* Nouveaux thèmes */
+.poster-placeholder.qg-college { background-image: url('theme_college.svg'); }
+.poster-placeholder.qg-lycee { background-image: url('theme_lycee.svg'); }
+.poster-placeholder.qg-politique { background-image: url('theme_politique.svg'); }
+.poster-placeholder.qg-sport2026 { background-image: url('theme_sport2026.svg'); }
+.poster-placeholder.qg-logique { background-image: url('theme_logique.svg'); }
+.poster-placeholder.qg-fun { background-image: url('theme_fun.svg'); }
