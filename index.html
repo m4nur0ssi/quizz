@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#150f35">
+    <meta name="color-scheme" content="dark">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Quiz Game">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <style>
+        .loader-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0f0c29;
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+    </style>
+    <title>Quiz Game</title>
+    <meta name="claude:search" content="Jeu de quiz de culture générale au style néon. On choisit un thème (histoire, géographie, sciences, sport, cinéma, musique, arts, gastronomie, animaux, pop culture), puis on buzze et on répond à 15 questions chronométrées, seul ou en équipes. Quiz type buzzer avec propositions, scores et podium.">
+    <link rel="stylesheet" href="style.css?v=qg_1.2">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="dark-mode">
+    <nav class="menu-bar">
+        <button id="nav-home" class="nav-btn">Accueil</button>
+        <div id="room-code-display" class="room-code-tag hidden">ROOM: <span id="current-room-id">----</span></div>
+        <div class="team-scores">
+            <span id="score-team-1" class="score-chip"></span>
+            <span id="score-team-2" class="score-chip"></span>
+            <span id="score-team-3" class="score-chip hidden"></span>
+            <span id="score-team-4" class="score-chip hidden"></span>
+        </div>
+    </nav>
+
+    <main id="app-container">
+    <aside class="preflight glass" aria-label="Vérifications avant partie">
+        <span id="connection-check" role="status">Connexion : en attente</span>
+        <span id="mic-check" role="status">Micro : à tester</span>
+        <button id="btn-check-mic" type="button">Tester le micro</button>
+        <button id="btn-check-sound" type="button">Tester le son</button>
+        <span id="sound-check" role="status">Son : à tester</span>
+    </aside>
+        <!-- Unified Screen Menu (STITCH 2026) -->
+        <section id="screen-role" class="screen active">
+            <div class="home-wrap" style="width: 100%; max-width: 900px;">
+                <div class="home-head">
+                    <div class="home-head-text">
+                        <h1 class="glow-text mini" style="margin-bottom: 5px; font-size: 3.5rem; text-align: center;">Quiz
+                    Game</h1>
+                <p class="welcome-msg" style="margin-bottom: 25px; text-align: center;">Culture générale · Comment voulez-vous jouer ?</p>
+                    </div>
+                    <div id="home-qr" class="home-qr" role="img" aria-label="QR code pour ouvrir le site sur un téléphone"></div>
+                </div>
+
+                <div class="home-tiles">
+
+                    <!-- SOLO -->
+                    <div class="glass home-tile">
+                        <div class="home-tile-icon">🧠</div>
+                        <h3 style="color: var(--accent);">JOUER SEUL</h3>
+                        <p>Une seule personne, sur cet appareil. Idéal pour s'entraîner.</p>
+                        <div class="solo-mode-selector home-mode-row">
+                            <button class="solo-mode-btn active" data-solo-mode="oral">🎤 VOIX</button>
+                            <button class="solo-mode-btn" data-solo-mode="buttons">🕹️ ARCADE</button>
+                        </div>
+                        <input type="text" id="input-solo-name" placeholder="Votre prénom..." maxlength="16" class="solo-name-input" />
+                        <button id="btn-solo-mode" class="main-btn home-cta" style="background: linear-gradient(45deg, var(--accent), var(--secondary));">JOUER EN SOLO</button>
+                    </div>
+
+                    <!-- PLUSIEURS, MÊME ÉCRAN -->
+                    <div class="glass home-tile">
+                        <div class="home-tile-icon">💻</div>
+                        <h3 style="color: var(--secondary);">À PLUSIEURS<br>SUR CET ÉCRAN</h3>
+                        <p>Tout le monde joue ici, autour de l'ordinateur ou de la télé. Pas besoin de téléphone : chaque équipe buzze à l'écran.</p>
+                        <div class="local-mode-row home-mode-row">
+                            <button class="local-mode-btn active" data-local-mode="host">👋 J'ARBITRE</button>
+                            <button class="local-mode-btn" data-local-mode="buttons">🕹️ ARCADE</button>
+                        </div>
+                        <button id="btn-create-teams" class="main-btn home-cta" style="border: 2px solid var(--secondary); background: transparent;">CRÉER LES ÉQUIPES</button>
+                    </div>
+
+                    <!-- PLUSIEURS, À DISTANCE : HÔTE -->
+                    <div class="glass home-tile">
+                        <div class="home-tile-icon">📺</div>
+                        <h3 style="color: var(--primary);">À PLUSIEURS<br>AVEC DES TÉLÉPHONES</h3>
+                        <p>Cet écran affiche les questions. Chaque équipe buzze avec son téléphone grâce au code du salon ou au QR code.</p>
+                        <div class="mode-btns home-mode-row">
+                            <button class="mode-btn active" data-mode="oral">🎤 VOIX</button>
+                            <button class="mode-btn" data-mode="host">👋 J'ARBITRE</button>
+                            <button class="mode-btn" data-mode="buttons">🕹️ ARCADE</button>
+                        </div>
+                        <button id="btn-role-host" class="main-btn primary home-cta">CRÉER UN SALON</button>
+                    </div>
+
+                    <!-- REJOINDRE -->
+                    <div class="glass home-tile">
+                        <div class="home-tile-icon">📱</div>
+                        <h3 style="color: var(--primary);">REJOINDRE<br>UNE PARTIE</h3>
+                        <p>Sur votre téléphone : entrez le code affiché sur l'écran de l'hôte, choisissez votre équipe, et ce téléphone devient votre buzzer.</p>
+                        <div style="flex-grow: 1;"></div>
+                        <button id="btn-role-player" class="main-btn home-cta" style="border: 2px solid var(--primary); background: transparent;">SE CONNECTER</button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Screen Themes -->
+        <section id="screen-themes" class="screen">
+            <h2 class="section-title">Choisissez un Thème</h2>
+            <label class="preparation-option"><input id="check-read-aloud" type="checkbox" checked> 🔊 Lire les questions à voix haute (15 questions par partie)</label>
+            <p id="preparation-status" role="status"></p>
+            <div class="themes-grid">
+                <div class="theme-card" data-theme="histoire">
+                    <div class="poster-container">
+                        <div class="poster-placeholder qg-histoire"></div>
+                        <div class="poster-overlay"><span>Histoire</span></div>
+                    </div>
+                </div>
+                <div class="theme-card" data-theme="geo">
+                    <div class="poster-container">
+                        <div class="poster-placeholder qg-geo"></div>
+                        <div class="poster-overlay"><span>Géographie</span></div>
+                    </div>
+                </div>
+                <div class="theme-card" data-theme="sciences">
+                    <div class="poster-container">
+                        <div class="poster-placeholder qg-sciences"></div>
+                        <div class="poster-overlay"><span>Sciences</span></div>
+                    </div>
+                </div>
+                <div class="theme-card" data-theme="sport">
+                    <div class="poster-container">
+                        <div class="poster-placeholder qg-sport"></div>
+                        <div class="poster-overlay"><span>Sport</span></div>
+                    </div>
+                </div>
+                <div class="theme-card" data-theme="cinema">
+                    <div class="poster-container">
+                        <div class="poster-placeholder qg-cinema"></div>
+                        <div class="poster-overlay"><span>Cinéma & Séries</span></div>
+                    </div>
+                </div>
+                <div class="theme-card" data-theme="musique">
+                    <div class="poster-container">
+                        <div class="poster-placeholder qg-musique"></div>
+                        <div class="poster-overlay"><span>Musique</span></div>
+                    </div>
+                </div>
+                <div class="theme-card" data-theme="arts">
+                    <div class="poster-container">
+                        <div class="poster-placeholder qg-arts"></div>
+                        <div class="poster-overlay"><span>Arts & Littérature</span></div>
+                    </div>
+                </div>
+                <div class="theme-card" data-theme="gastro">
+                    <div class="poster-container">
+                        <div class="poster-placeholder qg-gastro"></div>
+                        <div class="poster-overlay"><span>Gastronomie</span></div>
+                    </div>
+                </div>
+                <div class="theme-card" data-theme="animaux">
+                    <div class="poster-container">
+                        <div class="poster-placeholder qg-animaux"></div>
+                        <div class="poster-overlay"><span>Animaux</span></div>
+                    </div>
+                </div>
+                <div class="theme-card" data-theme="popculture">
+                    <div class="poster-container">
+                        <div class="poster-placeholder qg-popculture"></div>
+                        <div class="poster-overlay"><span>Jeux vidéo & Pop culture</span></div>
+                    </div>
+                </div>
+                <div class="theme-card" data-theme="college">
+                    <div class="poster-container">
+                        <div class="poster-placeholder qg-college"></div>
+                        <div class="poster-overlay"><span>Collège</span></div>
+                    </div>
+                </div>
+                <div class="theme-card" data-theme="lycee">
+                    <div class="poster-container">
+                        <div class="poster-placeholder qg-lycee"></div>
+                        <div class="poster-overlay"><span>Lycée</span></div>
+                    </div>
+                </div>
+                <div class="theme-card" data-theme="politique">
+                    <div class="poster-container">
+                        <div class="poster-placeholder qg-politique"></div>
+                        <div class="poster-overlay"><span>Politique 2026</span></div>
+                    </div>
+                </div>
+                <div class="theme-card" data-theme="sport2026">
+                    <div class="poster-container">
+                        <div class="poster-placeholder qg-sport2026"></div>
+                        <div class="poster-overlay"><span>Sport 2026</span></div>
+                    </div>
+                </div>
+                <div class="theme-card" data-theme="logique">
+                    <div class="poster-container">
+                        <div class="poster-placeholder qg-logique"></div>
+                        <div class="poster-overlay"><span>Logique</span></div>
+                    </div>
+                </div>
+                <div class="theme-card" data-theme="fun">
+                    <div class="poster-container">
+                        <div class="poster-placeholder qg-fun"></div>
+                        <div class="poster-overlay"><span>Pour s'amuser</span></div>
+                    </div>
+                </div>
+                <div class="theme-card" data-theme="random">
+                    <div class="poster-container">
+                        <div class="poster-placeholder qg-random"></div>
+                        <div class="poster-overlay"><span>Aléatoire</span></div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Screen Game -->
+        <section id="screen-game" class="screen">
+            <div class="game-ui">
+                <div class="now-playing">
+                    <div class="visualizer">
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                    </div>
+                    <div class="game-header">
+                        <div id="modifier-badge" class="modifier-badge hidden">Surprise Bonus</div>
+                        <div style="position: relative; display: inline-block;">
+                            <div id="countdown" class="timer">30</div>
+                            <div id="song-counter" class="song-counter hidden"
+                                style="position: absolute; top: -10px; right: -85px; font-size: 1rem; background: rgba(0,0,0,0.7); padding: 5px 10px; border-radius: 12px; color: var(--primary); white-space: nowrap; font-weight: bold; border: 1px solid var(--primary); letter-spacing: 1px;">
+                                1/15</div>
+                        </div>
+                        <div id="vocal-answer-display" class="vocal-answer-display hidden"></div>
+                    </div>
+                    <div id="question-card" class="question-card glass hidden">
+                        <div id="question-theme" class="question-theme"></div>
+                        <div id="question-text" class="question-text"></div>
+                    </div>
+
+                    <!-- La Roue du Destin (Slot Machine Effect) -->
+                    <div id="modal-wheel" class="modal-wheel hidden">
+                        <div class="wheel-overlay"></div>
+                        <div class="slot-machine">
+                            <h2 class="slot-title">LA ROUE DU DESTIN</h2>
+
+                            <div id="wheel-team-zone" class="wheel-team-zone">
+                                <p>C'est au tour de :</p>
+                                <div id="wheel-team-name" class="wheel-team-name">ÉQUIPE 1</div>
+                                <button id="btn-spin-wheel" class="main-btn spin-btn">LANCER LA ROUE !</button>
+                            </div>
+
+                            <div id="slot-window" class="slot-window hidden">
+                                <div id="slot-reel" class="slot-reel">
+                                    <!-- Will be populated by JS -->
+                                </div>
+                            </div>
+                            <div class="slot-light left"></div>
+                            <div class="slot-light right"></div>
+                            <div id="wheel-explanation" class="wheel-explanation-text hidden"></div>
+                        </div>
+                    </div>
+
+                    <div id="reveal-card" class="reveal-card hidden">
+                        <div class="reveal-content-container">
+                            <div id="bravo-container" class="bravo-container"></div>
+                            <div class="reveal-content">
+                                <div class="mini-cover"></div>
+                                <div class="reveal-info">
+                                    <h3 id="reveal-artist">Réponse</h3>
+                                    <p id="reveal-title">Question</p>
+                                    <p id="reveal-explanation" class="reveal-explanation hidden" aria-live="polite"></p>
+                                </div>
+                            </div>
+                            <div id="validation-controls" class="validation-controls">
+                                <button id="btn-wrong" class="val-btn wrong">Mauvaise Réponse</button>
+                                <button id="btn-correct" class="val-btn correct">Bonne Réponse</button>
+                            </div>
+
+                            <button id="btn-next" class="main-btn next hidden"
+                                style="margin-top: 25px; padding: 20px 60px; font-size: 1.5rem; z-index: 100;">SUIVANT</button>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div id="host-review" class="glass hidden" role="status">
+                    <p id="host-review-message"></p>
+                    <button id="btn-review-correct" class="val-btn correct">Bonne réponse</button>
+                    <button id="btn-review-wrong" class="val-btn wrong">Mauvaise réponse</button>
+                    <button id="btn-review-retry" class="val-btn">Réessayer le micro</button>
+                </div>
+                <div id="solo-buzz-container" class="solo-buzz-container hidden">
+                    <button id="btn-solo-buzz" class="huge-buzz-btn">BUZZ</button>
+                </div>
+
+                <div class="hints-container hidden" id="hints"
+                    style="display: grid; min-height: 180px; margin-top: 20px;">
+                    <button class="hint-btn">Proposition 1</button>
+                    <button class="hint-btn">Proposition 2</button>
+                    <button class="hint-btn">Proposition 3</button>
+                    <button class="hint-btn">Proposition 4</button>
+                </div>
+
+                <div class="teams-action" id="teams-action">
+                    <!-- Dynamic Team Blocks -->
+                    <div class="team-block" id="block-team-1">
+                        <button class="team-btn" data-team="0">ÉQUIPE 1</button>
+                        <button id="joker-1" class="joker-btn" onclick="activateJoker(0)">QUITTE OU DOUBLE</button>
+                    </div>
+                    <div class="team-block" id="block-team-2">
+                        <button class="team-btn" data-team="1">ÉQUIPE 2</button>
+                        <button id="joker-2" class="joker-btn" onclick="activateJoker(1)">QUITTE OU DOUBLE</button>
+                    </div>
+                    <div class="team-block hidden" id="block-team-3">
+                        <button class="team-btn" data-team="2">ÉQUIPE 3</button>
+                        <button id="joker-3" class="joker-btn" onclick="activateJoker(2)">QUITTE OU DOUBLE</button>
+                    </div>
+                    <div class="team-block hidden" id="block-team-4">
+                        <button class="team-btn" data-team="3">ÉQUIPE 4</button>
+                        <button id="joker-4" class="joker-btn" onclick="activateJoker(3)">QUITTE OU DOUBLE</button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Screen Player (Mobile Interface) -->
+        <section id="screen-player" class="screen">
+            <div id="player-lobby" class="player-lobby">
+                <h2 class="glow-text mini">REJOINDRE LE JEU</h2>
+                <div class="join-form">
+                    <div class="field-group">
+                        <label class="field-label">CODE</label>
+                        <input type="text" id="input-room-code" placeholder="Code à 6 caractères" maxlength="6"
+                            class="room-input lobby-input">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">VOTRE ÉQUIPE</label>
+                        <div id="team-pick" class="team-pick" role="radiogroup" aria-label="Votre équipe"></div>
+                        <select id="select-team-join" class="lobby-select team-select-hidden" aria-hidden="true" tabindex="-1">
+                            <option value="0">ÉQUIPE 1</option>
+                            <option value="1">ÉQUIPE 2</option>
+                            <option value="2">ÉQUIPE 3</option>
+                            <option value="3">ÉQUIPE 4</option>
+                        </select>
+                    </div>
+
+                    <button id="btn-join-room" class="main-btn primary large-mobile"
+                        style="width: 100%; border-radius: 35px; font-size: 1.1rem; padding: 15px;">
+                        REJOINDRE LE JEU
+                    </button>
+
+                    <div class="remote-mode-toggle"
+                        style="justify-content: center; background: transparent; border: none; margin-top: 0; padding-top: 5px;">
+                        <label class="switch-premium">
+                            <input type="checkbox" id="check-remote-audio">
+                            <span class="slider-premium"></span>
+                        </label>
+                        <span class="toggle-label">LIRE LES QUESTIONS SUR CE TÉLÉPHONE</span>
+                        <div class="test-audio-zone" style="margin-top: 10px; opacity: 0.6; font-size: 0.75rem;">
+                            <button id="btn-test-audio" type="button"
+                                style="background:none; border: 1px solid rgba(255,255,255,0.3); color: white; padding: 5px 15px; border-radius: 15px; cursor: pointer;">🔊
+                                TESTER LE SON</button>
+                        </div>
+                    </div>
+                    <div id="player-status-msg" class="player-status-msg"></div>
+                </div> <!-- End join-form -->
+            </div> <!-- End player-lobby -->
+
+            <div id="player-game" class="player-game hidden">
+                <div id="player-countdown" role="timer"></div>
+                <button id="btn-player-mic" class="main-btn hidden">🎤 Répondre / réessayer</button>
+                <div id="player-room-badge" class="player-room-badge">ROOM: ----</div>
+                <div id="player-scoreboard" class="player-scoreboard hidden" aria-label="Scores"></div>
+
+                <!-- NEW: Remote Modifier Display -->
+                <div id="player-modifier-zone" class="player-modifier-zone hidden">
+                    <div id="player-modifier-badge" class="modifier-badge"></div>
+                </div>
+
+                <!-- NEW: Remote Wheel Display -->
+                <div id="player-wheel-zone" class="player-wheel-zone hidden">
+                    <div class="slot-machine mini">
+                        <h2 class="slot-title">LA ROUE DU DESTIN</h2>
+                        <div id="player-wheel-msg" class="wheel-team-name">...</div>
+                        <div id="player-wheel-expl" class="wheel-explanation-text"></div>
+                    </div>
+                </div>
+
+                <div id="player-question" class="player-question hidden">
+                    <div id="player-question-theme" class="question-theme"></div>
+                    <div id="player-question-text" class="player-question-text"></div>
+                </div>
+                <div id="waiting-msg" class="waiting-msg">Attente de la question...</div>
+
+                <div id="player-viz" class="remote-sync-visualizer hidden">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+
+                <button id="btn-player-buzz" class="huge-buzz-btn hidden">
+                    <span>BUZZ !</span>
+                </button>
+
+                <!-- Joker button for Mobile Player -->
+                <button id="btn-player-joker" class="main-btn secondary joker-mobile hidden"
+                    onclick="handlePlayerJoker()">🃏 JOKER !</button>
+
+                <div id="player-choices" class="player-choices hidden">
+                    <button class="choice-btn" data-idx="0">A</button>
+                    <button class="choice-btn" data-idx="1">B</button>
+                    <button class="choice-btn" data-idx="2">C</button>
+                    <button class="choice-btn" data-idx="3">D</button>
+                </div>
+
+                <button id="btn-player-spin" class="main-btn primary huge-buzz-btn hidden"
+                    style="background: linear-gradient(45deg, #ff00cc, #3333ff); border: none; box-shadow: 0 0 30px rgba(255, 0, 204, 0.5);">
+                    🌀 LANCER LA ROUE !
+                </button>
+            </div>
+        </section>
+
+        <!-- Results/Podium Screen -->
+        <section id="screen-results" class="screen">
+            <div class="results-container glass">
+                <div class="trophy-glow"></div>
+                <div class="podium-header">
+                    <span class="winner-label">VICTOIRE</span>
+                    <h1 id="winner-name">NOM DE L'ÉQUIPE</h1>
+                    <p id="winner-message" class="winner-message">Félicitations pour cette performance incroyable !
+                    </p>
+                </div>
+
+                <div id="final-podium" class="final-podium">
+                    <!-- Sorted scores appear here -->
+                </div>
+
+                <div class="podium-comfort">
+                    <p id="comfort-message">Pas de soucis, l'important c'est de participer !</p>
+                </div>
+
+                <div class="results-actions">
+                    <button onclick="restartGame()" class="main-btn primary">REJOUER</button>
+                    <button onclick="window.goHome()" class="nav-btn">ACCUEIL</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal for Team Creation -->
+    <div id="modal-teams" class="modal">
+        <div class="modal-content glass">
+            <h2>Configuration des Équipes</h2>
+            <div class="team-count-selector">
+                <label>Nombre d'équipes :</label>
+                <div class="count-btns">
+                    <button class="count-btn active" data-count="2">2</button>
+                    <button class="count-btn" data-count="3">3</button>
+                    <button class="count-btn" data-count="4">4</button>
+                </div>
+            </div>
+            <div class="team-inputs">
+                <input type="text" id="input-team-1" placeholder="Équipe 1..." value="Équipe 1">
+                <input type="text" id="input-team-2" placeholder="Équipe 2..." value="Équipe 2">
+                <input type="text" id="input-team-3" class="hidden" placeholder="Équipe 3..." value="Équipe 3">
+                <input type="text" id="input-team-4" class="hidden" placeholder="Équipe 4..." value="Équipe 4">
+            </div>
+            <button id="btn-start-game" class="main-btn primary">C'est parti !</button>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (Compat) -->
+    <script>window.__scriptErrors=[];window.addEventListener('error',function(e){if(e&&e.filename&&/vendor\//.test(e.filename))window.__scriptErrors.push((e.filename.split('/').pop().split('?')[0])+': '+e.message);},true);</script>
+    <div id="room-qr-panel" class="room-qr-panel hidden" aria-label="QR code pour rejoindre le salon">
+        <div id="room-qr" class="room-qr"></div>
+        <div class="room-qr-text">Scannez pour rejoindre<br><strong id="room-qr-code">----</strong></div>
+    </div>
+    <script src="vendor/lib-qr.js?v=1.4.4"></script>
+    <script src="vendor/lib-core.js?v=10.7.1" onerror="window.__libFail=(window.__libFail||[]).concat('core')"></script>
+    <script src="vendor/lib-id.js?v=10.7.1" onerror="window.__libFail=(window.__libFail||[]).concat('id')"></script>
+    <script src="vendor/lib-db.js?v=10.7.1" onerror="window.__libFail=(window.__libFail||[]).concat('db')"></script>
+
+    <div id="debug-log"
+        style="position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(0,0,0,0.8); color: lime; font-family: monospace; font-size: 10px; z-index: 10000; pointer-events: none; max-height: 50px; overflow: hidden; padding: 2px; display: none;">
+    </div>
+
+
+    <div id="version-tag"
+        style="position: fixed; bottom: 5px; right: 5px; font-size: 8px; opacity: 0.3; color: white; pointer-events: none;">
+        Quiz Game v1.2</div>
+
+    <script src="quiz-config.js?v=qg_1.2" onerror="window.__cfgFail=true"></script>
+    <script src="questions-data.js?v=qg_1.2"></script>
+    <script src="quiz-utils.js?v=qg_1.2"></script>
+    <script src="script.js?v=qg_1.2"></script>
+    <script src="reliability.js?v=qg_1.2"></script>
+    <script src="lobby.js?v=qg_1.2"></script>
+    <script src="game.js?v=qg_1.2"></script>
+</body>
+
+</html>

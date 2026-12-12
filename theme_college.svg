@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1d51"/><stop offset="0.6" stop-color="#1e6fd9"/><stop offset="1" stop-color="#ffd200"/></linearGradient>
+<radialGradient id="glow" cx="0.72" cy="0.48" r="0.42"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffd200" stop-opacity="0.25"/><stop offset="1" stop-color="#ffd200" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M80 0H0V80" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="2"/></pattern>
+<filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000" flood-opacity="0.55"/></filter>
+</defs>
+<rect width="1600" height="1000" fill="url(#bg)"/>
+<rect width="1600" height="1000" fill="url(#grid)"/>
+<g font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif"><text x="563" y="227" font-size="74" fill="#fff" opacity="0.12" transform="rotate(19 563 227)">🧮</text><text x="1566" y="402" font-size="66" fill="#fff" opacity="0.25" transform="rotate(11 1566 402)">📐</text><text x="1205" y="81" font-size="80" fill="#fff" opacity="0.28" transform="rotate(-8 1205 81)">📖</text><text x="682" y="503" font-size="95" fill="#fff" opacity="0.15" transform="rotate(-2 682 503)">✏️</text><text x="351" y="899" font-size="91" fill="#fff" opacity="0.26" transform="rotate(-9 351 899)">✏️</text><text x="71" y="404" font-size="89" fill="#fff" opacity="0.22" transform="rotate(9 71 404)">✏️</text><text x="648" y="847" font-size="88" fill="#fff" opacity="0.22" transform="rotate(-19 648 847)">📏</text><text x="636" y="771" font-size="51" fill="#fff" opacity="0.18" transform="rotate(-6 636 771)">📖</text><text x="1502" y="925" font-size="69" fill="#fff" opacity="0.16" transform="rotate(25 1502 925)">📏</text><text x="433" y="504" font-size="65" fill="#fff" opacity="0.24" transform="rotate(6 433 504)">📏</text><text x="252" y="310" font-size="82" fill="#fff" opacity="0.20" transform="rotate(10 252 310)">✏️</text><text x="568" y="596" font-size="74" fill="#fff" opacity="0.25" transform="rotate(-14 568 596)">📐</text><text x="200" y="979" font-size="57" fill="#fff" opacity="0.17" transform="rotate(13 200 979)">📏</text><text x="530" y="695" font-size="52" fill="#fff" opacity="0.27" transform="rotate(17 530 695)">✏️</text></g>
+<circle cx="1150" cy="480" r="420" fill="url(#glow)"/>
+<circle cx="1150" cy="480" r="300" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="6"/>
+<circle cx="1150" cy="480" r="350" fill="none" stroke="#ffd200" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="14 18"/>
+<text x="1150" y="600" text-anchor="middle" font-size="330" filter="url(#shadow)" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">🎒</text>
+</svg>
